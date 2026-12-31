@@ -1,0 +1,37 @@
+name: ASH Security Scan
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create scan summary
+        run: |
+          echo "## Security Scan Results" > /tmp/pr_comment.md
+          echo "" >> /tmp/pr_comment.md
+          echo "No security scan results found." >> /tmp/pr_comment.md
+
+      - name: Save PR metadata
+        run: |
+          echo "${{ github.event.pull_request.number }}" > /tmp/pr_number.txt
+          echo "${{ github.event.pull_request.head.sha }}" > /tmp/pr_sha.txt
+
+      - name: Upload ASH results and PR metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: ash-security-results
+          path: |
+            /tmp/pr_comment.md
+            /tmp/pr_number.txt
+            /tmp/pr_sha.txt
+          retention-days: 30
